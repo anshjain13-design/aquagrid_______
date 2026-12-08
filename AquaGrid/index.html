@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaGrid Jabalpur — Citizen Water Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Leaflet CSS (Interactive City Map) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            <path d="M7 14c1.5-1 3-1 4.5 0s3 1 4.5 0"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" data-i18n="brand.title">AquaGrid Jabalpur</h1>
+          <p class="brand-subtitle" data-i18n="brand.subtitle">
+            Public Water Intelligence &amp; Transparency Platform
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" id="btn-lang-en" class="lang-btn active" data-lang="en">
+            English
+          </button>
+          <button type="button" id="btn-lang-hi" class="lang-btn" data-lang="hi">
+            हिन्दी
+          </button>
+        </div>
+        <button type="button" id="btn-header-chat" class="header-chat-btn" data-i18n="nav.aquaassist">
+          AquaAssist AI
+        </button>
+        <button
+          type="button"
+          id="btn-mobile-menu"
+          class="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="main-nav"
+          data-i18n="nav.menu"
+        >
+          Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="main-nav" class="main-nav" aria-label="Primary navigation">
+      <div class="container nav-scroll">
+        <button type="button" class="nav-btn active" data-section="home" data-i18n="nav.home">Home</button>
+        <button type="button" class="nav-btn" data-section="statistics" data-i18n="nav.statistics">Statistics</button>
+        <button type="button" class="nav-btn" data-section="map" data-i18n="nav.map">City Map</button>
+        <button type="button" class="nav-btn" data-section="risk" data-i18n="nav.risk">Water Risk Index</button>
+        <button type="button" class="nav-btn" data-section="predictions" data-i18n="nav.predictions">Predictions</button>
+        <button type="button" class="nav-btn" data-section="fairshare" data-i18n="nav.fairshare">FairShare</button>
+        <button type="button" class="nav-btn" data-section="conservation" data-i18n="nav.conservation">Usage &amp; Rainwater</button>
+        <button type="button" class="nav-btn" data-section="help" data-i18n="nav.help">Citizen Help</button>
+        <button type="button" class="nav-btn" data-section="about" data-i18n="nav.about">About &amp; Sources</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- Data Transparency Banner (Always Visible) -->
+    <div class="transparency-banner" role="note">
+      <span class="banner-icon" aria-hidden="true">ℹ️</span>
+      <p id="transparency-banner-text" data-i18n="banner.honesty">
+        Every number on AquaGrid Jabalpur is tagged with its source, date, unit, coverage, and data type.
+        Modelled or simulated outputs are clearly separated from verified government records.
+      </p>
+    </div>
+
+    <!-- ==================== 1. HOME ==================== -->
+    <section id="section-home" class="page-section active" aria-labelledby="home-heading">
+      <div class="hero-card hero-split">
+        <div class="hero-text">
+          <span class="pill pill-verified" data-i18n="home.badge">JABALPUR WATER INTELLIGENCE • OPEN CIVIC DATA</span>
+          <h2 id="home-heading" data-i18n="home.heroTitle">
+            Understanding Jabalpur's Water. Building a Smarter Future.
+          </h2>
+          <p data-i18n="home.heroDesc">
+            Explore water availability, demand, infrastructure, conservation, and local water risks through reliable public data, plain-language insights, and interactive tools.
+          </p>
+          <div class="hero-cta">
+            <button type="button" class="btn btn-primary" data-goto="statistics" data-i18n="home.ctaStats">
+              Explore City Data
+            </button>
+            <button type="button" class="btn btn-secondary" data-goto="map" data-i18n="home.ctaMap">
+              Explore City Map
+            </button>
+            <button type="button" class="btn btn-outline" id="btn-hero-chat" data-i18n="home.ctaChat">
+              Ask AquaAssist
+            </button>
+          </div>
+          <p class="hero-footnote muted small-text">
+            <span data-i18n="home.heroNote">Figures combine verified public records, historical baseline reports, and clearly labelled modelled estimates.</span>
+            <button type="button" class="inline-link-btn" data-goto="about" data-i18n="home.heroSourceLink">View Data Sources →</button>
+          </p>
+        </div>
+
+        <!-- Conceptual Jabalpur Water Network Illustration -->
+        <div class="hero-visual" aria-hidden="true">
+          <svg viewBox="0 0 360 250" class="water-network-svg" role="img">
+            <defs>
+              <linearGradient id="waterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#0b4f6c"/>
+                <stop offset="100%" stop-color="#0891b2"/>
+              </linearGradient>
+            </defs>
+            <rect x="6" y="6" width="348" height="238" rx="16" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.5"/>
+            <!-- Flow lines -->
+            <path d="M72 62 C125 62, 120 112, 165 112" stroke="#38bdf8" stroke-width="3" fill="none" stroke-dasharray="5 4"/>
+            <path d="M72 125 L165 125" stroke="#0284c7" stroke-width="3.5" fill="none"/>
+            <path d="M72 188 C125 188, 120 138, 165 138" stroke="#38bdf8" stroke-width="3" fill="none" stroke-dasharray="5 4"/>
+            <path d="M218 125 L268 78" stroke="#0d9488" stroke-width="3" fill="none"/>
+            <path d="M218 125 L268 172" stroke="#0d9488" stroke-width="3" fill="none"/>
+            <!-- Source Nodes -->
+            <rect x="18" y="42" width="64" height="38" rx="8" fill="#0284c7"/>
+            <text x="50" y="60" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">Bargi</text>
+            <text x="50" y="72" text-anchor="middle" fill="#e0f2fe" font-size="8">Narmada</text>
+            <rect x="18" y="106" width="64" height="38" rx="8" fill="#0e7490"/>
+            <text x="50" y="124" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">Pariyat</text>
+            <text x="50" y="136" text-anchor="middle" fill="#e0f2fe" font-size="8">54 MLD WTP</text>
+            <rect x="18" y="170" width="64" height="38" rx="8" fill="#0e7490"/>
+            <text x="50" y="188" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">Khandari</text>
+            <text x="50" y="200" text-anchor="middle" fill="#e0f2fe" font-size="8">27 MLD WTP</text>
+            <!-- Central Hub -->
+            <circle cx="190" cy="125" r="34" fill="url(#waterGrad)"/>
+            <text x="190" y="121" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">178 MLD</text>
+            <text x="190" y="135" text-anchor="middle" fill="#bae6fd" font-size="8.5">WTP Hub</text>
+            <!-- City End -->
+            <rect x="268" y="54" width="74" height="44" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+            <text x="305" y="74" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="700">OHT Storage</text>
+            <text x="305" y="88" text-anchor="middle" fill="#475569" font-size="8">&amp; FairShare</text>
+            <rect x="268" y="150" width="74" height="44" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+            <text x="305" y="170" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="700">Citizens</text>
+            <text x="305" y="184" text-anchor="middle" fill="#475569" font-size="8">RWH &amp; Help</text>
+            <text x="180" y="232" text-anchor="middle" fill="#64748b" font-size="8.5">Conceptual System Illustration (Not a Live Pipe Map)</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Local Context Card (Ramnagara & Core Challenge) -->
+      <div class="card context-card">
+        <div class="card-head-row">
+          <h3 data-i18n="home.contextTitle">Why AquaGrid Jabalpur Exists: From Disruptions to Resilience</h3>
+          <span class="pill pill-historical" data-i18n="dataType.historical">Historical Context</span>
+        </div>
+        <p data-i18n="home.contextDesc">
+          Civic news reports have documented recurring water supply disruptions in Jabalpur during rising-main pipeline and valve repairs at plants like Ramnagara (120 MLD) as well as summer drawdowns in rain-fed reservoirs. AquaGrid turns public water data into clear citizen insights, fair tanker-sharing simulations, household conservation tools, and local rainwater planning.
+        </p>
+      </div>
+
+      <!-- Key KPI Cards -->
+      <h3 class="section-subheading" data-i18n="home.kpiHeading">Key Jabalpur Water Facts at a Glance</h3>
+      <div id="home-kpi-grid" class="kpi-grid"></div>
+
+      <!-- How Jabalpur's Water System Works (5-Stage Flow) -->
+      <div class="card flow-card">
+        <div class="card-head-row">
+          <h3 data-i18n="home.systemTitle">How Jabalpur's Water System Works</h3>
+          <span class="pill pill-calculated" data-i18n="home.diagramBadge">Conceptual Flow Illustration</span>
+        </div>
+        <p class="muted" data-i18n="home.systemSubtitle">
+          A step-by-step look at how raw river and reservoir water reaches homes and businesses across the city.
+        </p>
+        <div id="water-flow-steps" class="flow-steps flow-steps-5"></div>
+      </div>
+
+      <!-- Data Type Legend -->
+      <div class="card">
+        <h3 data-i18n="home.legendTitle">How to Read Our Data Labels</h3>
+        <p class="muted" data-i18n="home.legendDesc">
+          To avoid misinformation, every figure on this website carries one of these five honesty tags:
+        </p>
+        <div id="data-type-legend" class="legend-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. STATISTICS ==================== -->
+    <section id="section-statistics" class="page-section" aria-labelledby="stats-heading">
+      <div class="section-header">
+        <h2 id="stats-heading" data-i18n="stats.title">Jabalpur Water Statistics</h2>
+        <p class="muted" data-i18n="stats.subtitle">
+          Verified municipal treatment capacities, UN-Habitat baseline audits, Census population anchors, CGWB groundwater balance, and IMD rainfall normals — each explained clearly.
+        </p>
+      </div>
+
+      <div id="stats-cards-grid" class="kpi-grid"></div>
+
+      <article class="card" id="stats-storage-card">
+        <div class="card-head-row">
+          <h3 data-i18n="stats.storageCardTitle">Storage Infrastructure &amp; Data Gap Summary</h3>
+          <span class="pill pill-verified" data-i18n="dataType.verified">Verified Current</span>
+        </div>
+        <p class="muted" style="margin:0;" data-i18n="stats.storageCardDesc">
+          Raw-water storage is anchored by Bargi Dam (3,920 MCM gross / 3,180 MCM live storage) alongside rain-fed Pariyat and Khandari reservoirs. Treated water is distributed through municipal Overhead Tanks (OHTs) referenced in JMC &amp; AMRUT 2.0 plans, though a complete citywide OHT capacity &amp; GPS registry is not openly published in machine-readable form.
+        </p>
+      </article>
+
+      <div class="charts-grid">
+        <!-- Chart 1: WTP Capacity vs UN-Habitat Historical Baseline -->
+        <article class="card chart-card">
+          <div class="card-head-row">
+            <h3 data-i18n="stats.chart1Title">Water Treatment Plant Capacities &amp; Baseline Supply</h3>
+            <span class="pill pill-historical" data-i18n="dataType.historical">Historical</span>
+          </div>
+          <div class="meta-strip" id="chart1-meta"></div>
+          <div class="chart-toolbar">
+            <button type="button" class="btn-chip toggle-table-btn" data-target="table-wtp" data-i18n="stats.toggleTable">Show/Hide Table</button>
+            <button type="button" class="btn-chip ask-context-btn" data-ask-topic="wtp" data-i18n="stats.askChart">Ask AquaAssist</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-wtp"></canvas>
+            <div id="chart-wtp-fallback" class="chart-fallback hidden"></div>
+          </div>
+          <div id="table-wtp" class="chart-table-wrap hidden"></div>
+          <div id="chart1-explain" class="explain-box"></div>
+        </article>
+
+        <!-- Chart 2: Water Balance & Sectoral Demand -->
+        <article class="card chart-card">
+          <div class="card-head-row">
+            <h3 data-i18n="stats.chart2Title">Estimated Water Demand vs. Delivered Supply</h3>
+            <span class="pill pill-calculated" data-i18n="dataType.calculated">Calculated</span>
+          </div>
+          <div class="meta-strip" id="chart2-meta"></div>
+          <div class="chart-toolbar">
+            <button type="button" class="btn-chip toggle-table-btn" data-target="table-demand" data-i18n="stats.toggleTable">Show/Hide Table</button>
+            <button type="button" class="btn-chip ask-context-btn" data-ask-topic="demand" data-i18n="stats.askChart">Ask AquaAssist</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-demand"></canvas>
+            <div id="chart-demand-fallback" class="chart-fallback hidden"></div>
+          </div>
+          <div id="table-demand" class="chart-table-wrap hidden"></div>
+          <div id="chart2-explain" class="explain-box"></div>
+        </article>
+
+        <!-- Chart 3: CGWB District Groundwater Balance -->
+        <article class="card chart-card">
+          <div class="card-head-row">
+            <h3 data-i18n="stats.chart3Title">CGWB District Groundwater Recharge vs. Extraction</h3>
+            <span class="pill pill-verified" data-i18n="dataType.verified">Verified Current</span>
+          </div>
+          <div class="meta-strip" id="chart3-meta"></div>
+          <div class="chart-toolbar">
+            <button type="button" class="btn-chip toggle-table-btn" data-target="table-gw" data-i18n="stats.toggleTable">Show/Hide Table</button>
+            <button type="button" class="btn-chip ask-context-btn" data-ask-topic="groundwater" data-i18n="stats.askChart">Ask AquaAssist</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-gw"></canvas>
+            <div id="chart-gw-fallback" class="chart-fallback hidden"></div>
+          </div>
+          <div id="table-gw" class="chart-table-wrap hidden"></div>
+          <div id="chart3-explain" class="explain-box"></div>
+        </article>
+
+        <!-- Chart 4: Population & Projected Water Need -->
+        <article class="card chart-card">
+          <div class="card-head-row">
+            <h3 data-i18n="stats.chart4Title">Census Baseline vs. Projected Urban Water Need</h3>
+            <span class="pill pill-estimated" data-i18n="dataType.estimated">Estimated</span>
+          </div>
+          <div class="meta-strip" id="chart4-meta"></div>
+          <div class="chart-toolbar">
+            <button type="button" class="btn-chip toggle-table-btn" data-target="table-trend" data-i18n="stats.toggleTable">Show/Hide Table</button>
+            <button type="button" class="btn-chip ask-context-btn" data-ask-topic="population" data-i18n="stats.askChart">Ask AquaAssist</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-trend"></canvas>
+            <div id="chart-trend-fallback" class="chart-fallback hidden"></div>
+          </div>
+          <div id="table-trend" class="chart-table-wrap hidden"></div>
+          <div id="chart4-explain" class="explain-box"></div>
+        </article>
+
+        <!-- Chart 5: IMD Normal Monthly Rainfall Distribution -->
+        <article class="card chart-card chart-card-wide">
+          <div class="card-head-row">
+            <h3 data-i18n="stats.chart5Title">Jabalpur Normal Monthly Rainfall (IMD Seasonal Context)</h3>
+            <span class="pill pill-verified" data-i18n="dataType.verified">Verified Current</span>
+          </div>
+          <div class="meta-strip" id="chart5-meta"></div>
+          <div class="chart-toolbar">
+            <button type="button" class="btn-chip toggle-table-btn" data-target="table-rain" data-i18n="stats.toggleTable">Show/Hide Table</button>
+            <button type="button" class="btn-chip ask-context-btn" data-ask-topic="rainfall" data-i18n="stats.askChart">Ask AquaAssist</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-rain-stats"></canvas>
+            <div id="chart-rain-stats-fallback" class="chart-fallback hidden"></div>
+          </div>
+          <div id="table-rain" class="chart-table-wrap hidden"></div>
+          <div id="chart5-explain" class="explain-box"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 3. CITY MAP ==================== -->
+    <section id="section-map" class="page-section" aria-labelledby="map-heading">
+      <div class="section-header">
+        <h2 id="map-heading" data-i18n="map.title">Jabalpur Water &amp; Zone Map</h2>
+        <p class="muted" data-i18n="map.subtitle">
+          Verified dams, water treatment plants, and major residential, commercial, industrial, and public-service localities.
+        </p>
+      </div>
+
+      <div class="warning-box" role="note">
+        <strong data-i18n="map.gapTitle">Map Data Honesty Notice:</strong>
+        <span data-i18n="map.gapDesc">
+          Official 79-ward polygon shapefiles and underground pipeline routes are not publicly published in open machine-readable form. Zone circles shown here represent approximate locality areas around verified landmarks — not official ward boundaries or live pipe networks.
+        </span>
+      </div>
+
+      <div class="map-layout">
+        <aside class="card map-controls">
+          <h3 data-i18n="map.layersTitle">Map Layers</h3>
+          <div class="layer-toggles">
+            <label class="checkbox-row">
+              <input type="checkbox" class="map-layer-toggle" value="source" checked />
+              <span class="dot dot-source"></span>
+              <span data-i18n="map.layerSource">Dams &amp; Water Sources</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="map-layer-toggle" value="wtp" checked />
+              <span class="dot dot-wtp"></span>
+              <span data-i18n="map.layerWtp">Water Treatment Plants (WTP)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="map-layer-toggle" value="storage" checked />
+              <span class="dot dot-storage"></span>
+              <span data-i18n="map.layerStorage">Storage Reservoirs (OHTs unpublished)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="map-layer-toggle" value="residential" checked />
+              <span class="dot dot-residential"></span>
+              <span data-i18n="map.layerResidential">Residential Localities</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="map-layer-toggle" value="commercial" checked />
+              <span class="dot dot-commercial"></span>
+              <span data-i18n="map.layerCommercial">Commercial Hubs</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="map-layer-toggle" value="industrial" checked />
+              <span class="dot dot-industrial"></span>
+              <span data-i18n="map.layerIndustrial">Industrial Areas</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" class="map-layer-toggle" value="public" checked />
+              <span class="dot dot-public"></span>
+              <span data-i18n="map.layerPublic">Public-Service Zones</span>
+            </label>
+            <hr class="divider" />
+            <label class="checkbox-row">
+              <input type="checkbox" id="toggle-risk-overlay" />
+              <span data-i18n="map.layerRiskOverlay">Color zones by Modelled Risk Index</span>
+            </label>
+          </div>
+
+          <div class="map-selected-panel" id="map-selected-info">
+            <p class="muted" data-i18n="map.clickHint">
+              Click any marker or zone circle on the map to inspect its coordinates, source, and modelled risk details.
+            </p>
+          </div>
+        </aside>
+
+        <div class="card map-container-card">
+          <div id="jabalpur-map" class="map-canvas" role="region" aria-label="Interactive map of Jabalpur"></div>
+          <div id="map-offline-fallback" class="map-fallback hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. WATER RISK INDEX ==================== -->
+    <section id="section-risk" class="page-section" aria-labelledby="risk-heading">
+      <div class="section-header">
+        <h2 id="risk-heading" data-i18n="risk.title">Modelled Water Risk Index</h2>
+        <p class="muted" data-i18n="risk.subtitle">
+          Transparent locality risk scoring to help citizens understand structural stress factors — never a claim of confirmed real-time shortage.
+        </p>
+      </div>
+
+      <div class="caution-box" role="alert">
+        <strong data-i18n="risk.disclaimerTitle">Important: Modelled Demonstration Only</strong>
+        <p data-i18n="risk.disclaimerDesc">
+          Because live ward-level tap pressure and daily reservoir sensors are not publicly available, this index is a modelled estimate based on documented source vulnerability, aquifer type, demand density, and historical supply reliability. High modelled risk does NOT confirm a current outage today.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head-row">
+          <h3 data-i18n="risk.criteriaTitle">Transparent Risk Formula (Weights Total = 100%)</h3>
+          <button type="button" class="btn-chip ask-context-btn" data-ask-topic="risk" data-i18n="risk.explainBtn">Explain Risk Model</button>
+        </div>
+        <div id="risk-criteria-grid" class="criteria-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head-row">
+          <h3 data-i18n="risk.tableTitle">Locality Risk Breakdown &amp; Data Uncertainty</h3>
+          <span class="pill pill-simulated" data-i18n="dataType.simulated">Simulated / Modelled</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="risk.colLocality">Locality / Zone</th>
+                <th data-i18n="risk.colType">Zone Type</th>
+                <th data-i18n="risk.colScore">Model Score</th>
+                <th data-i18n="risk.colLevel">Risk Level</th>
+                <th data-i18n="risk.colReason">Why This Classification?</th>
+                <th data-i18n="risk.colCoverage">Data Coverage &amp; Uncertainty</th>
+              </tr>
+            </thead>
+            <tbody id="risk-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PREDICTIONS ==================== -->
+    <section id="section-predictions" class="page-section" aria-labelledby="pred-heading">
+      <div class="section-header">
+        <h2 id="pred-heading" data-i18n="pred.title">Water Supply &amp; Demand Predictions</h2>
+        <p class="muted" data-i18n="pred.subtitle">
+          Adjust rainfall, population growth, pipe leakage (NRW), and summer heat to explore how Jabalpur's daily water balance and simulated locality stress change.
+        </p>
+      </div>
+
+      <div class="sim-layout">
+        <div class="card sim-controls">
+          <div class="card-head-row">
+            <h3 data-i18n="pred.controlsTitle">Scenario Controls</h3>
+            <span class="pill pill-simulated" data-i18n="dataType.simulated">Simulated</span>
+          </div>
+
+          <div class="slider-group">
+            <label for="slider-supply-var">
+              <span data-i18n="pred.sliderSupply">Seasonal / Monsoon Availability Change</span>:
+              <strong id="val-supply-var">0%</strong>
+            </label>
+            <input type="range" id="slider-supply-var" min="-35" max="20" step="5" value="0" />
+            <small class="muted" data-i18n="pred.sliderSupplyHint">Simulates weak monsoon (-35%) to good inflow (+20%).</small>
+          </div>
+
+          <div class="slider-group">
+            <label for="slider-pop-growth">
+              <span data-i18n="pred.sliderPop">Urban Population Growth (vs. 2026 Est.)</span>:
+              <strong id="val-pop-growth">+10%</strong>
+            </label>
+            <input type="range" id="slider-pop-growth" min="0" max="40" step="5" value="10" />
+            <small class="muted" data-i18n="pred.sliderPopHint">Explore 0% to +40% future population demand.</small>
+          </div>
+
+          <div class="slider-group">
+            <label for="slider-nrw">
+              <span data-i18n="pred.sliderNrw">Distribution Loss / NRW Rate</span>:
+              <strong id="val-nrw">38%</strong>
+            </label>
+            <input type="range" id="slider-nrw" min="15" max="50" step="1" value="38" />
+            <small class="muted" data-i18n="pred.sliderNrwHint">UN-Habitat reported 33%–60% NRW in MP cities; lowering this saves water.</small>
+          </div>
+
+          <div class="slider-group">
+            <label for="slider-summer">
+              <span data-i18n="pred.sliderSeason">Seasonal Demand Multiplier</span>:
+              <strong id="val-summer">1.00×</strong>
+            </label>
+            <input type="range" id="slider-summer" min="0.90" max="1.25" step="0.05" value="1.00" />
+            <small class="muted" data-i18n="pred.sliderSeasonHint">Peak summer increases household &amp; evaporation demand.</small>
+          </div>
+
+          <button type="button" id="btn-pred-reset" class="btn btn-outline btn-sm" data-i18n="pred.resetBtn">
+            Reset to Baseline
+          </button>
+        </div>
+
+        <div class="card sim-results">
+          <div class="card-head-row">
+            <h3 data-i18n="pred.outputTitle">Simulated Daily Water Balance (MLD)</h3>
+            <span id="pred-status-pill" class="pill pill-warning">Simulated</span>
+          </div>
+
+          <div id="pred-kpi-row" class="mini-kpi-row"></div>
+
+          <div class="chart-box">
+            <canvas id="chart-pred"></canvas>
+            <div id="chart-pred-fallback" class="chart-fallback hidden"></div>
+          </div>
+
+          <div id="pred-explain" class="explain-box"></div>
+
+          <details class="assumptions-box">
+            <summary data-i18n="pred.assumptionsTitle">Model Assumptions &amp; Limitations</summary>
+            <ul id="pred-assumptions-list"></ul>
+          </details>
+        </div>
+      </div>
+
+      <!-- Simulated Locality Shortage Notifications -->
+      <div class="card">
+        <div class="card-head-row">
+          <h3 data-i18n="pred.alertsTitle">Simulated Locality Shortage Pressure Watch</h3>
+          <span class="pill pill-simulated" data-i18n="pred.alertBadge">Simulated Alert (Not Official Forecast)</span>
+        </div>
+        <p class="muted small-text" data-i18n="pred.alertsDesc">
+          These notifications dynamically reflect the scenario sliders above. They illustrate relative vulnerability and are NOT official municipal warnings.
+        </p>
+        <div id="pred-alerts-grid" class="alerts-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. FAIRSHARE SIMULATOR ==================== -->
+    <section id="section-fairshare" class="page-section" aria-labelledby="fair-heading">
+      <div class="section-header">
+        <h2 id="fair-heading" data-i18n="fair.title">FairShare Water &amp; Tanker Allocation Simulator</h2>
+        <p class="muted" data-i18n="fair.subtitle">
+          Compare equal distribution against demand-based and priority-based sharing across city sectors and Jabalpur localities.
+        </p>
+      </div>
+
+      <div class="warning-box" role="note">
+        <strong data-i18n="fair.simNoticeTitle">Simulation Notice:</strong>
+        <span data-i18n="fair.simNoticeDesc">
+          This simulator explores possible allocation policies during shortages or plant repairs. It does NOT issue real municipal tanker dispatches.
+        </span>
+      </div>
+
+      <div class="sim-layout">
+        <div class="card sim-controls">
+          <div class="card-head-row">
+            <h3 data-i18n="fair.controlsTitle">Allocation Controls</h3>
+            <span class="pill pill-simulated" data-i18n="dataType.simulated">Simulated</span>
+          </div>
+
+          <div class="radio-group">
+            <p class="field-label" data-i18n="fair.scopeLabel">Simulation View</p>
+            <label class="radio-row">
+              <input type="radio" name="fair-scope" value="sector" checked />
+              <span data-i18n="fair.scopeSector">Citywide Sectors (190 MLD baseline)</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="fair-scope" value="locality" />
+              <span data-i18n="fair.scopeLocality">Key Localities &amp; Tanker Relief (116 MLD est.)</span>
+            </label>
+          </div>
+
+          <div class="slider-group">
+            <label for="slider-fair-supply">
+              <span data-i18n="fair.availableSupply">Total Available Delivered Supply</span>:
+              <strong id="val-fair-supply">140 MLD</strong>
+            </label>
+            <input type="range" id="slider-fair-supply" min="40" max="220" step="5" value="140" />
+            <small class="muted" data-i18n="fair.conservationNote">
+              Hard Rule: Total allocated water can NEVER exceed available supply.
+            </small>
+          </div>
+
+          <div class="slider-group" id="tanker-cap-group">
+            <label for="select-tanker-cap">
+              <span data-i18n="fair.tankerCapLabel">Simulated Relief Tanker Size</span>
+            </label>
+            <select id="select-tanker-cap" class="form-select">
+              <option value="5">5,000 Litres (5 KL)</option>
+              <option value="10" selected>10,000 Litres (10 KL Standard)</option>
+              <option value="15">15,000 Litres (15 KL Large)</option>
+            </select>
+          </div>
+
+          <div class="radio-group">
+            <p class="field-label" data-i18n="fair.modeLabel">Allocation Strategy</p>
+            <label class="radio-row">
+              <input type="radio" name="fair-mode" value="equal" checked />
+              <span data-i18n="fair.modeEqual">Equal Share</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="fair-mode" value="demand" />
+              <span data-i18n="fair.modeDemand">Demand-Proportional</span>
+            </label>
+            <label class="radio-row">
+              <input type="radio" name="fair-mode" value="priority" />
+              <span data-i18n="fair.modePriority">Priority-Based FairShare (Essential &amp; Homes first)</span>
+            </label>
+          </div>
+
+          <div id="fair-invariant-badge" class="invariant-badge"></div>
+          <button type="button" id="btn-fair-reset" class="btn btn-outline btn-sm" style="margin-top:10px;" data-i18n="fair.resetInputsBtn">
+            Reset Demands &amp; Priorities
+          </button>
+        </div>
+
+        <div class="card sim-results">
+          <div class="card-head-row">
+            <h3 id="fair-result-heading" data-i18n="fair.resultTitle">Allocation vs. Estimated Demand (MLD)</h3>
+            <button type="button" class="btn-chip ask-context-btn" data-ask-topic="fairshare" data-i18n="stats.askChart">Ask AquaAssist</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-fairshare"></canvas>
+            <div id="chart-fairshare-fallback" class="chart-fallback hidden"></div>
+          </div>
+          <p class="muted small-text" style="margin:6px 0 8px 0;" data-i18n="fair.customInputsHint">
+            Tip: Adjust any demand (MLD) or priority weight in the table below to test custom scenarios.
+          </p>
+          <div id="fair-tanker-summary" class="meta-strip hidden" style="margin-bottom:8px;"></div>
+          <div id="fair-table-wrap" class="table-wrap"></div>
+          <div id="fair-explain" class="explain-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. USAGE & RAINWATER HARVESTING ==================== -->
+    <section id="section-conservation" class="page-section" aria-labelledby="cons-heading">
+      <div class="section-header">
+        <h2 id="cons-heading" data-i18n="cons.title">Household Usage, Rainwater Planner &amp; Conservation</h2>
+        <p class="muted" data-i18n="cons.subtitle">
+          Estimate your daily household water footprint, calculate Jabalpur rooftop rainwater harvesting potential, and explore practical saving steps.
+        </p>
+      </div>
+
+      <div class="two-col-tools">
+        <!-- Household Water Usage Calculator -->
+        <article class="card">
+          <div class="card-head-row">
+            <h3 data-i18n="cons.usageTitle">Household Water Consumption Calculator</h3>
+            <span class="pill pill-estimated" data-i18n="cons.userEstimateBadge">User-Entered Estimate</span>
+          </div>
+          <p class="muted small-text" data-i18n="cons.usageDesc">
+            Adjust your family's typical daily habits to compare per-person use (LPCD) against India's 135 LPCD CPHEEO urban norm.
+          </p>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span data-i18n="cons.lblMembers">Family Members</span>
+              <input type="number" id="hh-members" min="1" max="20" value="4" />
+            </label>
+            <label class="form-field">
+              <span data-i18n="cons.lblBathing">Bathing (L / person / day)</span>
+              <input type="number" id="hh-bathing" min="10" max="200" value="55" />
+            </label>
+            <label class="form-field">
+              <span data-i18n="cons.lblToilet">Toilet / Flushing (L / person / day)</span>
+              <input type="number" id="hh-toilet" min="5" max="120" value="35" />
+            </label>
+            <label class="form-field">
+              <span data-i18n="cons.lblLaundry">Laundry (L / household / day)</span>
+              <input type="number" id="hh-laundry" min="0" max="500" value="80" />
+            </label>
+            <label class="form-field">
+              <span data-i18n="cons.lblKitchen">Cooking &amp; Drinking (L / household / day)</span>
+              <input type="number" id="hh-kitchen" min="5" max="200" value="40" />
+            </label>
+            <label class="form-field">
+              <span data-i18n="cons.lblCleaning">Cleaning / Garden / Car Wash (L / day)</span>
+              <input type="number" id="hh-cleaning" min="0" max="400" value="45" />
+            </label>
+            <label class="form-field form-field-full">
+              <span data-i18n="cons.lblWaste">Estimated Dripping Taps / Tank Overflow / RO Reject Waste (L / day)</span>
+              <input type="number" id="hh-waste" min="0" max="400" value="30" />
+            </label>
+          </div>
+
+          <div id="hh-kpi-row" class="mini-kpi-row"></div>
+          <div class="chart-box" style="min-height:220px;">
+            <canvas id="chart-household"></canvas>
+            <div id="chart-household-fallback" class="chart-fallback hidden"></div>
+          </div>
+          <div id="hh-feedback" class="explain-box"></div>
+          <div id="hh-compare-box" class="compare-box"></div>
+        </article>
+
+        <!-- Rainwater Harvesting Planner -->
+        <article class="card">
+          <div class="card-head-row">
+            <h3 data-i18n="cons.rwhTitle">Jabalpur Rainwater Harvesting (RWH) Planner</h3>
+            <span class="pill pill-calculated" data-i18n="dataType.calculated">Calculated</span>
+          </div>
+          <p class="muted small-text" data-i18n="cons.rwhFormulaText">
+            Formula: Potential Annual Collection (Litres) = Roof Area (m²) × Annual Rainfall (mm) × Collection Efficiency.
+          </p>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span data-i18n="cons.lblRoofArea">Roof Area (sq. metres, m²)</span>
+              <input type="number" id="rwh-area" min="10" max="5000" value="100" />
+            </label>
+            <label class="form-field">
+              <span data-i18n="cons.lblRainfall">Annual Rainfall (mm)</span>
+              <input type="number" id="rwh-rain" min="200" max="3000" step="1" value="1331" />
+            </label>
+            <label class="form-field form-field-full">
+              <span data-i18n="cons.lblRoofType">Roof Material / Collection Efficiency</span>
+              <select id="rwh-efficiency" class="form-select">
+                <option value="0.85" data-i18n="cons.effMetal">Metal Sheet Roof (85% efficiency)</option>
+                <option value="0.80" selected data-i18n="cons.effRcc">Concrete / RCC Flat Roof (80% efficiency)</option>
+                <option value="0.70" data-i18n="cons.effTiled">Tiled / Sloped Roof (70% efficiency)</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="rwh-kpi-row" class="mini-kpi-row"></div>
+          <div class="chart-box" style="min-height:220px;">
+            <canvas id="chart-rwh"></canvas>
+            <div id="chart-rwh-fallback" class="chart-fallback hidden"></div>
+          </div>
+          <div id="rwh-feedback" class="explain-box"></div>
+        </article>
+      </div>
+
+      <!-- Practical Conservation Recommendations -->
+      <div class="card">
+        <div class="card-head-row">
+          <h3 data-i18n="cons.recTitle">Practical Water Conservation Guide for Jabalpur</h3>
+          <button type="button" class="btn-chip ask-context-btn" data-ask-topic="conservation" data-i18n="stats.askChart">Ask AquaAssist</button>
+        </div>
+        <div id="cons-rec-grid" class="help-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. CITIZEN HELP & DEMO REPORTING ==================== -->
+    <section id="section-help" class="page-section" aria-labelledby="help-heading">
+      <div class="section-header">
+        <h2 id="help-heading" data-i18n="help.title">Citizen Help &amp; Demo Issue Reporting</h2>
+        <p class="muted" data-i18n="help.subtitle">
+          Practical steps for suspected pipeline leaks, supply disruption, low water pressure, and quality concerns — plus a local demonstration issue logger.
+        </p>
+      </div>
+
+      <div class="warning-box" role="note">
+        <strong data-i18n="help.noticeTitle">Important Disclaimer:</strong>
+        <span data-i18n="help.noticeDesc">
+          AquaGrid Jabalpur is an independent informational platform. It is NOT connected to JMC's complaint system and cannot submit official municipal tickets on your behalf. For real issues, contact JMC Ward Offices or MP CM Helpline (181).
+        </span>
+      </div>
+
+      <div id="help-cards-grid" class="help-grid" style="margin-bottom:18px;"></div>
+
+      <!-- Demo Leakage & Citizen Issue Reporting + Demo Dashboard -->
+      <div class="sim-layout">
+        <article class="card">
+          <div class="card-head-row">
+            <h3 data-i18n="help.formTitle">Log a Demonstration Water Issue</h3>
+            <span class="pill pill-simulated" data-i18n="help.demoOnlyBadge">DEMO ONLY (Local Browser)</span>
+          </div>
+          <p class="muted small-text" data-i18n="help.privacyNote">
+            Privacy Notice: Do NOT enter your name, phone number, Aadhaar, or home address. Entries stay only in your browser for hackathon demonstration.
+          </p>
+
+          <form id="demo-report-form" class="demo-form">
+            <label class="form-field">
+              <span data-i18n="help.lblCategory">Issue Category</span>
+              <select id="rep-category" class="form-select" required>
+                <option value="leakage" data-i18n="help.catLeakage">Pipeline Leakage</option>
+                <option value="disruption" data-i18n="help.catDisruption">Water Supply Disruption</option>
+                <option value="low_pressure" data-i18n="help.catPressure">Low Water Pressure</option>
+                <option value="wastage" data-i18n="help.catWastage">Water Wastage / Overflow</option>
+                <option value="quality" data-i18n="help.catQuality">Water Quality / Contamination</option>
+                <option value="damage" data-i18n="help.catDamage">Suspected Valve / Infrastructure Damage</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span data-i18n="help.lblLocality">Locality / Zone</span>
+              <select id="rep-locality" class="form-select" required></select>
+            </label>
+
+            <label class="form-field">
+              <span data-i18n="help.lblDesc">Short Description</span>
+              <textarea id="rep-desc" rows="3" maxlength="220" required placeholder="e.g., Water leaking near main road junction..." data-i18n-placeholder="help.descPlaceholder"></textarea>
+            </label>
+
+            <label class="form-field">
+              <span data-i18n="help.lblLandmark">Public Landmark (Optional, no personal address)</span>
+              <input type="text" id="rep-landmark" maxlength="90" placeholder="e.g., Near bus stop / market chowk" data-i18n-placeholder="help.landmarkPlaceholder" />
+            </label>
+
+            <button type="submit" class="btn btn-primary" data-i18n="help.submitBtn">Log Demonstration Report</button>
+          </form>
+
+          <div id="demo-report-confirm" class="invariant-badge hidden" style="margin-top:12px;"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head-row">
+            <h3 data-i18n="help.dashTitle">Demonstration Issue Dashboard</h3>
+            <button type="button" id="btn-reset-demo-reports" class="btn btn-outline btn-sm" data-i18n="help.resetDemoBtn">Reset Demo Data</button>
+          </div>
+          <div id="demo-dash-kpis" class="mini-kpi-row"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="help.colId">ID</th>
+                  <th data-i18n="help.colCat">Category</th>
+                  <th data-i18n="help.colLoc">Locality</th>
+                  <th data-i18n="help.colPriority">Priority</th>
+                  <th data-i18n="help.colStatus">Status</th>
+                </tr>
+              </thead>
+              <tbody id="demo-reports-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 9. ABOUT & DATA SOURCES ==================== -->
+    <section id="section-about" class="page-section" aria-labelledby="about-heading">
+      <div class="section-header">
+        <h2 id="about-heading" data-i18n="about.title">About AquaGrid Jabalpur &amp; Data Transparency</h2>
+        <p class="muted" data-i18n="about.subtitle">
+          How statistics, risk scores, predictions, and allocations are built — plus our verified public references and honest limitations.
+        </p>
+      </div>
+
+      <div class="help-grid" id="about-cards-grid" style="margin-bottom:18px;"></div>
+
+      <div class="card">
+        <div class="card-head-row">
+          <h3 data-i18n="about.sourcesTitle">Verified &amp; Historical Data Sources Registry</h3>
+          <span class="pill pill-verified" data-i18n="about.openDataBadge">Public Sources Documented</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="about.colSource">Source Name</th>
+                <th data-i18n="about.colDate">Date / Period</th>
+                <th data-i18n="about.colCoverage">Coverage</th>
+                <th data-i18n="about.colType">Data Type</th>
+                <th data-i18n="about.colDetails">Key Figures Used</th>
+              </tr>
+            </thead>
+            <tbody id="about-sources-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Quick Button to AquaAssist Drawer -->
+  <button
+    type="button"
+    id="fab-aquaassist"
+    class="fab-chat"
+    aria-label="Open AquaAssist"
+    aria-expanded="false"
+  >
+    💬 <span data-i18n="nav.aquaassist">AquaAssist AI</span>
+  </button>
+
+  <!-- Floating AquaAssist Chat Panel (Accessible from Every Page) -->
+  <aside id="aquaassist-drawer" class="chat-drawer hidden" role="dialog" aria-label="AquaAssist AI Water Assistant">
+    <div class="drawer-header">
+      <div class="drawer-title-wrap">
+        <span class="drawer-logo" aria-hidden="true">💧</span>
+        <div>
+          <h3 data-i18n="chat.title">AquaAssist — Jabalpur Water Assistant</h3>
+          <span id="chat-context-pill" class="drawer-context-pill">Context: Home</span>
+        </div>
+      </div>
+      <button type="button" id="btn-close-drawer" class="drawer-close-btn" aria-label="Close AquaAssist">✕</button>
+    </div>
+
+    <div class="drawer-status-bar">
+      <span class="pill pill-simulated" data-i18n="chat.demoBadge">
+        Local Data-Grounded Demo Assistant (No Paid AI API)
+      </span>
+      <span class="muted small-text" data-i18n="chat.langSupport">
+        English • हिन्दी • Hinglish
+      </span>
+    </div>
+
+    <div class="quick-prompts drawer-prompts" id="quick-prompts"></div>
+
+    <div id="chat-messages" class="chat-messages drawer-messages" aria-live="polite"></div>
+
+    <form id="chat-form" class="chat-input-row drawer-input-row">
+      <input
+        type="text"
+        id="chat-input"
+        autocomplete="off"
+        placeholder="Ask about Jabalpur water, Bargi, Ranjhi risk, RWH, or 'paani kahan se aata hai'..."
+        data-i18n-placeholder="chat.placeholder"
+      />
+      <button type="submit" class="btn btn-primary" data-i18n="chat.send">Send</button>
+    </form>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div>
+          <strong data-i18n="brand.title">AquaGrid Jabalpur</strong>
+          <p class="small-text" data-i18n="footer.sources">
+            Primary Reference Sources: Census of India (2011), UN-Habitat Water for Asian Cities (Jabalpur WDM), JMC / AMRUT / MPUDC reports, Central Ground Water Board (CGWB), IMD Rainfall Normals, and OpenStreetMap.
+          </p>
+        </div>
+        <div class="footer-links">
+          <button type="button" class="footer-link-btn" data-goto="home" data-i18n="nav.home">Home</button>
+          <button type="button" class="footer-link-btn" data-goto="statistics" data-i18n="nav.statistics">Statistics</button>
+          <button type="button" class="footer-link-btn" data-goto="map" data-i18n="nav.map">City Map</button>
+          <button type="button" class="footer-link-btn" data-goto="conservation" data-i18n="nav.conservation">Usage &amp; Rainwater</button>
+          <button type="button" class="footer-link-btn" data-goto="about" data-i18n="nav.about">About &amp; Sources</button>
+        </div>
+      </div>
+      <p class="muted small-text" data-i18n="footer.disclaimer">
+        AquaGrid is an independent informational and simulation platform. Its estimates and predictions are not official government announcements or guaranteed real-time water conditions.
+      </p>
+    </div>
+  </footer>
+
+  <!-- External Libraries (Leaflet & Chart.js via CDN; app handles offline gracefully) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin=""></script>
+
+  <!-- Application Data, Translations, Models, and UI Scripts (classic defer works on both http:// and file://) -->
+  <script defer src="data/jabalpur_data.js"></script>
+  <script defer src="i18n/translations.js"></script>
+  <script defer src="js/models.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/aquaassist.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
